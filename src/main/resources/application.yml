@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: ai-incident-commander
+  # Включаем virtual threads для всего Spring (Tomcat, @Async)
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+# ─── Настройки интеграций ───────────────────────────────────────────────────
+# Все чувствительные значения берём из переменных окружения.
+# Дефолты указаны только для явно не-секретных параметров.
+app:
+  claude:
+    api-key: ${CLAUDE_API_KEY}
+
+  grafana:
+    url: ${GRAFANA_URL}               # например: http://grafana:3000
+    token: ${GRAFANA_TOKEN}           # Service Account Token из Grafana
+
+  sentry:
+    url: ${SENTRY_URL:https://sentry.io}
+    token: ${SENTRY_TOKEN}            # API Token из Sentry Settings → API Keys
+    organization: ${SENTRY_ORG}       # slug организации
+    project: ${SENTRY_PROJECT}        # slug проекта
+
+  loki:
+    url: ${LOKI_URL}                  # например: http://loki:3100
+    app-name: ${LOKI_APP_NAME}        # значение label app= в ваших логах
+
+  github:
+    token: ${GITHUB_TOKEN}            # Personal Access Token (scope: repo)
+    owner: ${GITHUB_OWNER}            # username или org name
+    repo: ${GITHUB_REPO}              # название репозитория
+
+  slack:
+    webhook-url: ${SLACK_WEBHOOK_URL} # Incoming Webhook URL из Slack App
+
+# ─── Логирование ────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.incident.commander: INFO
+    org.springframework.web.client: WARN

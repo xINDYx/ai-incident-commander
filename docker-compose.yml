@@ -1,0 +1,40 @@
+version: '3.9'
+
+services:
+  incident-commander:
+    build: .
+    container_name: ai-incident-commander
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      # Переменные из .env подтягиваются автоматически.
+      # Здесь можно переопределить конкретные значения для docker-compose окружения.
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - monitoring
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/incidents/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ─── Опционально: локальный Loki для тестирования ───────────────────────
+  # Раскомментируйте если хотите поднять Loki локально вместо подключения к prod
+  #
+  # loki:
+  #   image: grafana/loki:2.9.0
+  #   ports:
+  #     - "3100:3100"
+  #   networks:
+  #     - monitoring
+
+networks:
+  monitoring:
+    # Если Grafana/Loki уже запущены в другой docker-compose сети — подключаемся к ней:
+    # external: true
+    # name: your-monitoring-network
+    driver: bridge
